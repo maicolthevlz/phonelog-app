@@ -1,0 +1,13 @@
+<!-- El raíl temporal de la presentación. Todo cae dentro del círculo seguro de 66 dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF6257"
+        android:pathData="M36.5,37h3v34h-3zM32,37a6,6 0,1 1,12 0a6,6 0,1 1,-12 0zM32,54a6,6 0,1 1,12 0a6,6 0,1 1,-12 0zM32,71a6,6 0,1 1,12 0a6,6 0,1 1,-12 0z" />
+    <path
+        android:fillColor="#111418"
+        android:pathData="M53.5,33.5h19a3.5,3.5 0,0 1,0 7h-19a3.5,3.5 0,0 1,0 -7zM53.5,50.5h23a3.5,3.5 0,0 1,0 7h-23a3.5,3.5 0,0 1,0 -7zM53.5,67.5h13a3.5,3.5 0,0 1,0 7h-13a3.5,3.5 0,0 1,0 -7z" />
+</vector>

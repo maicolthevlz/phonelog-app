@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Reglas de extracción de datos (Android 12+, API 31).
+
+  `android:allowBackup="false"` ya desactiva el respaldo en la nube, pero desde Android 12 la
+  transferencia **dispositivo a dispositivo** se gobierna por separado: una app con
+  `allowBackup="false"` todavía puede ver sus datos copiados al teléfono nuevo del usuario.
+
+  El historial de PHONELOG es un registro detallado de qué aplicaciones hay en el teléfono y
+  cuánto se usan. No se va de este dispositivo salvo que el usuario lo exporte a mano, así que
+  las dos vías quedan cerradas:
+
+    - `<cloud-backup>` con `<exclude domain="root" />` — nada de respaldo remoto.
+    - `<device-transfer>` con `<exclude domain="root" />` — nada en la migración a otro móvil.
+
+  El usuario conserva el control: la exportación JSON/CSV existe y es explícita. La diferencia
+  es que ahí decide él, y aquí decidiría el sistema por él.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" />
+    </device-transfer>
+</data-extraction-rules>

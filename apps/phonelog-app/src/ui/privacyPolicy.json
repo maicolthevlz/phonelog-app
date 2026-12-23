@@ -1,0 +1,69 @@
+{
+  "title": "Política de privacidad de PHONELOG",
+  "updated": "15 de diciembre de 2026",
+  "summary": "PHONELOG guarda un historial de cómo cambia tu teléfono. Ese historial se queda en el teléfono: la app no tiene permiso de Internet, ni cuentas, ni publicidad, ni estadísticas de uso.",
+  "sections": [
+    {
+      "title": "Qué lee",
+      "paragraphs": [
+        "Después de que aceptes el aviso inicial, en cada observación PHONELOG lee:",
+        "• Las apps con icono instaladas y otras que Android le deje ver: nombre, paquete, versión y fechas de instalación y actualización.",
+        "• El teléfono: fabricante, modelo, versión de Android, parche de seguridad, espacio, memoria y batería.",
+        "• Solo si concedes el «Acceso al uso»: cuánto ocupa cada app, cuánto tiempo la usaste y cuándo fue la última vez.",
+        "Security Guardian lee además, cuando lo abres o si enciendes los avisos de seguridad, los permisos de cada app, quién la instaló, su firma y si tiene accesos especiales.",
+        "No lee el contenido de tus mensajes, notificaciones, contactos, ubicación, cámara ni micrófono. Solo abre los archivos y carpetas que eliges en el selector de Android."
+      ]
+    },
+    {
+      "title": "Cuándo lo lee",
+      "paragraphs": [
+        "Al abrir la app y, de forma periódica, en segundo plano aunque no la estés usando. Por defecto, cada 6 horas como mínimo. Puedes cambiar la frecuencia o apagar cualquiera de las dos cosas en Ajustes."
+      ]
+    },
+    {
+      "title": "Para qué",
+      "paragraphs": [
+        "Únicamente para enseñarte a ti qué cambió: historial, comparaciones, resúmenes y avisos. No se usa para publicidad ni para crear perfiles."
+      ]
+    },
+    {
+      "title": "Con quién se comparte",
+      "paragraphs": [
+        "Con nadie. No enviamos, vendemos ni recibimos tus datos, y no hay servidores de PHONELOG.",
+        "Si exportas el historial o guardas una copia, tú eliges dónde. Si eliges una carpeta en la nube, se aplica la política de ese servicio. Si abres un archivo con otra app, esa app recibe el archivo."
+      ]
+    },
+    {
+      "title": "Cómo se protege",
+      "paragraphs": [
+        "El historial vive en el espacio privado de la app, al que otras apps no acceden, y queda fuera de las copias de seguridad automáticas de Android.",
+        "Las copias con contraseña se cifran con AES-256-GCM. No guardamos la contraseña: si la pierdes, la copia no se puede abrir. Una copia sin contraseña y las exportaciones JSON y CSV no están cifradas."
+      ]
+    },
+    {
+      "title": "Cuánto se conserva y cómo borrarlo",
+      "paragraphs": [
+        "El historial se conserva 365 días, salvo que elijas otro plazo en Ajustes.",
+        "«Borrar todo el historial», en Ajustes, elimina las capturas y los cambios. Los análisis de seguridad, los experimentos y el registro de limpiezas se eliminan al borrar los datos de la app desde Android o al desinstalarla.",
+        "Los archivos que exportaste los borras tú, donde los guardaste."
+      ]
+    },
+    {
+      "title": "Permisos",
+      "paragraphs": [
+        "• Acceso al uso: opcional. Lo concedes y lo retiras en los ajustes de Android.",
+        "• Notificaciones: opcional. Se pide al encender un aviso.",
+        "• Arranque del teléfono, mantenerlo activo un momento, estado de la red y servicio en primer plano: los añade el componente de Android que programa las observaciones. PHONELOG no se conecta a ninguna red."
+      ]
+    },
+    {
+      "title": "Menores",
+      "paragraphs": ["PHONELOG no está dirigida a menores y no recopila datos de nadie."]
+    },
+    {
+      "title": "Cambios en esta política",
+      "paragraphs": ["Si una versión futura trata datos de otra forma, se actualizará este texto y su fecha antes de que ocurra."]
+    }
+  ],
+  "contact": "Para cualquier duda sobre privacidad, escribe a la dirección de contacto que figura en la ficha de PHONELOG en Google Play."
+}

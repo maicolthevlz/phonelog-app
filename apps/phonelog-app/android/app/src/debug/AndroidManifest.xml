@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      Solo en depuración: Metro (el bundler de React Native) viaja por la red local.
+      El APK de producción no declara INTERNET en absoluto (P6: cero dependencias de red).
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+</manifest>

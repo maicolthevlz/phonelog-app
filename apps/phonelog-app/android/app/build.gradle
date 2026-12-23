@@ -1,0 +1,279 @@
+apply plugin: "com.android.application"
+apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "com.facebook.react"
+
+/**
+ * This is the configuration block to customize your React Native Android app.
+ * By default you don't need to apply any configuration, just uncomment the lines you need.
+ */
+react {
+    /* Folders */
+    //   The root of your project, i.e. where "package.json" lives. Default is '../..'
+    // root = file("../../")
+    //   The folder where the react-native NPM package is. Default is ../../node_modules/react-native
+    // reactNativeDir = file("../../node_modules/react-native")
+    //   The folder where the react-native Codegen package is. Default is ../../node_modules/@react-native/codegen
+    // codegenDir = file("../../node_modules/@react-native/codegen")
+    //   The cli.js file which is the React Native CLI entrypoint. Default is ../../node_modules/react-native/cli.js
+    // cliFile = file("../../node_modules/react-native/cli.js")
+
+    /* Variants */
+    //   The list of variants to that are debuggable. For those we're going to
+    //   skip the bundling of the JS bundle and the assets. Default is "debug", "debugOptimized".
+    //   If you add flavors like lite, prod, etc. you'll have to list your debuggableVariants.
+    // debuggableVariants = ["liteDebug", "liteDebugOptimized", "prodDebug", "prodDebugOptimized"]
+
+    /* Bundling */
+    //   A list containing the node command and its flags. Default is just 'node'.
+    // nodeExecutableAndArgs = ["node"]
+    //
+    //   The command to run when bundling. By default is 'bundle'
+    // bundleCommand = "ram-bundle"
+    //
+    //   The path to the CLI configuration file. Default is empty.
+    // bundleConfig = file(../rn-cli.config.js)
+    //
+    //   The name of the generated asset file containing your JS bundle
+    // bundleAssetName = "MyApplication.android.bundle"
+    //
+    //   The entry file for bundle generation. Default is 'index.android.js' or 'index.js'
+    // entryFile = file("../js/MyApplication.android.js")
+    //
+    //   A list of extra flags to pass to the 'bundle' commands.
+    //   See https://github.com/react-native-community/cli/blob/main/docs/commands.md#bundle
+    // extraPackagerArgs = []
+
+    /* Hermes Commands */
+    //   The hermes compiler command to run. By default it is 'hermesc'
+    // hermesCommand = "$rootDir/my-custom-hermesc/bin/hermesc"
+    //
+    //   The list of flags to pass to the Hermes compiler. By default is "-O", "-output-source-map"
+    // hermesFlags = ["-O", "-output-source-map"]
+
+    /* Autolinking */
+    autolinkLibrariesWithApp()
+}
+
+/**
+ * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
+ */
+/**
+ * R8 activado en release.
+ *
+ * Estaba apagado, así que el APK de publicación nunca se había minificado — y las reglas
+ * de `proguard-rules.pro` nunca se habían ejercitado. Un puente nativo renombrado o un
+ * worker eliminado solo se nota ejecutando la app, así que conviene que el riesgo se
+ * materialice ahora y no en el teléfono de alguien.
+ */
+def enableProguardInReleaseBuilds = true
+
+/**
+ * Credenciales de firma, si existen.
+ *
+ * `keystore.properties` vive fuera de Git (ver `.gitignore`). Sin él, `available` es
+ * `false` y el build de release no intenta firmar: nunca cae en la clave de depuración
+ * por defecto.
+ */
+def releaseSigning = new Object() {
+    Properties props = new Properties()
+    boolean available = false
+}
+// `-PphonelogKeystore=<ruta>` permite tenerlo fuera del proyecto: si la carpeta se sincroniza con
+// la nube, las contraseñas viajarían con ella aunque Git las ignore.
+def keystorePropertiesFile = rootProject.file(findProperty('phonelogKeystore') ?: 'keystore.properties')
+if (project.hasProperty('phonelogKeystore') && !keystorePropertiesFile.exists()) {
+    throw new GradleException("PHONELOG: no existe ${keystorePropertiesFile}")
+}
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { releaseSigning.props.load(it) }
+    releaseSigning.available = ['storeFile', 'storePassword', 'keyAlias', 'keyPassword']
+        .every { releaseSigning.props.containsKey(it) }
+    if (!releaseSigning.available) {
+        logger.warn('PHONELOG: keystore.properties existe pero le faltan claves; se ignora.')
+    }
+}
+
+/**
+ * The preferred build flavor of JavaScriptCore (JSC)
+ *
+ * For example, to use the international variant, you can use:
+ * `def jscFlavor = io.github.react-native-community:jsc-android-intl:2026004.+`
+ *
+ * The international variant includes ICU i18n library and necessary data
+ * allowing to use e.g. `Date.toLocaleString` and `String.localeCompare` that
+ * give correct results when using with locales other than en-US. Note that
+ * this variant is about 6MiB larger per architecture than default.
+ */
+def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
+
+android {
+    ndkVersion rootProject.ext.ndkVersion
+    buildToolsVersion rootProject.ext.buildToolsVersion
+    compileSdk rootProject.ext.compileSdkVersion
+
+    namespace "com.phonelogapp"
+    defaultConfig {
+        applicationId "com.phonelogapp"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 2
+        versionName "1.0.1"
+        /**
+         * Las pruebas instrumentadas son las únicas que abren una base de datos de Android
+         * de verdad: el esquema, las migraciones y el `ON DELETE CASCADE` no se pueden
+         * ejercitar en la JVM, donde `SQLiteOpenHelper` ni siquiera existe.
+         */
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    /**
+     * El motor canónico de cambios viaja en el APK como código fuente (ADR-0006).
+     *
+     * `packages/phonelog-core` es Java puro sin dependencias: se compila aquí con el
+     * toolchain de Android en lugar de publicarse como artefacto. Dos motivos:
+     *
+     *  1. **Una sola regla de diff.** El motor que corre en el teléfono es exactamente el
+     *     mismo fichero que prueban las pruebas JVM de `:packages:phonelog-core:test`.
+     *     No hay artefacto intermedio que pueda quedarse viejo.
+     *  2. **Verificación de ART gratis.** Si el núcleo usara una API que D8 no puede
+     *     desugarizar, este build falla — no el dispositivo del usuario.
+     *
+     * El build Android es independiente del de la raíz (su propio `settings.gradle`), así
+     * que no se puede usar `project(":packages:phonelog-core")` sin convertir todo en un
+     * build compuesto; el directorio de fuentes consigue lo mismo sin esa cirugía.
+     */
+    sourceSets {
+        main {
+            java.srcDirs += ["$rootDir/../../../packages/phonelog-core/src/main/java"]
+        }
+    }
+
+    /**
+     * Intermedios de C++ en una ruta corta, solo en Windows y solo si hace falta.
+     *
+     * Ninja no abre ficheros de más de 260 caracteres aunque Windows tenga activadas las
+     * rutas largas, y el codegen de React Native repite la ruta del proyecto **dentro** de
+     * la del objeto. Con el repositorio en una carpeta profunda el build falla con
+     * «Filename longer than 260 characters». Aquí no se guarda nada que no se regenere.
+     */
+    if (System.getProperty('os.name').toLowerCase().contains('windows')
+            && rootDir.absolutePath.length() > 50) {
+        externalNativeBuild {
+            cmake {
+                buildStagingDirectory = new File(System.getProperty('user.home'), '.phonelog-cxx')
+            }
+        }
+    }
+
+    /**
+     * Java 17: el núcleo usa `record` (Java 16+) y `switch` como expresión. D8 los
+     * desugariza a bytecode compatible con minSdk 26. `java.time` no necesita
+     * desugaring de biblioteca porque es nativo desde API 26, que es nuestro mínimo.
+     */
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    signingConfigs {
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+        /**
+         * Firma de publicación, leída de `keystore.properties` (fuera de Git).
+         *
+         * El fichero no se versiona y el bloque solo existe si está presente: así un
+         * `clone` limpio compila sin tener la clave, y la clave nunca llega al
+         * repositorio. Ver `RELEASE.md` para generarlo.
+         */
+        if (releaseSigning.available) {
+            release {
+                storeFile file(releaseSigning.props['storeFile'])
+                storePassword releaseSigning.props['storePassword']
+                keyAlias releaseSigning.props['keyAlias']
+                keyPassword releaseSigning.props['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
+        release {
+            /**
+             * Tres situaciones, y ninguna firma de publicación con la clave de depuración:
+             *
+             *  - con `keystore.properties`: se firma de verdad y el APK es publicable;
+             *  - con `-PallowDebugSigningForRelease=true`: se firma con la clave de
+             *    depuración **solo para poder instalarlo y probarlo**, y el build lo dice
+             *    en voz alta para que nadie confunda ese APK con uno publicable;
+             *  - sin ninguna de las dos: el APK sale **sin firmar**. Compila y se puede
+             *    analizar, pero no se instala, que es exactamente lo que debe pasar.
+             */
+            if (releaseSigning.available) {
+                signingConfig signingConfigs.release
+            } else if (project.hasProperty('allowDebugSigningForRelease')) {
+                logger.warn(
+                    'PHONELOG: release firmado con la clave de DEPURACIÓN. ' +
+                        'Sirve para probar en un dispositivo; NO es publicable.')
+                signingConfig signingConfigs.debug
+            } else {
+                signingConfig null
+            }
+            minifyEnabled enableProguardInReleaseBuilds
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+        }
+        /**
+         * Release para probar en un teléfono: mismas librerías nativas y JavaScript embebido
+         * (sin Metro y sin permiso `INTERNET`), pero sin R8, para que las pruebas
+         * instrumentadas encuentren las clases por su nombre.
+         *
+         * Pesa la mitad que `debug`, que en un teléfono casi lleno no llega a instalarse.
+         * Firmado con la clave de depuración: no es publicable.
+         */
+        qa {
+            initWith release
+            matchingFallbacks = ['release']
+            signingConfig signingConfigs.debug
+            minifyEnabled false
+            // React Native solo lo define para `debug` y `release`.
+            manifestPlaceholders["usesCleartextTraffic"] = "false"
+        }
+    }
+
+    // `-PtestBuildType=qa` ejecuta las pruebas instrumentadas contra esa variante.
+    testBuildType project.findProperty('testBuildType') ?: 'debug'
+}
+
+dependencies {
+    // The version of react-native is set by the React Native Gradle Plugin
+    implementation("com.facebook.react:react-android")
+
+    /**
+     * Capturas periódicas sin servicio permanente (ADR-0006, bloque 9).
+     *
+     * WorkManager es la única vía que respeta Doze y App Standby y sobrevive a un
+     * reinicio sin pedir permisos especiales. No se promete puntualidad: el sistema
+     * decide cuándo, y el historial registra los huecos que eso produce.
+     */
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
+
+    if (hermesEnabled.toBoolean()) {
+        implementation("com.facebook.react:hermes-android")
+    } else {
+        implementation jscFlavor
+    }
+
+    /**
+     * Pruebas instrumentadas: corren **en el dispositivo**, contra SQLite de Android.
+     *
+     * Solo `runner` y `rules`; no se añade Espresso porque lo que se prueba aquí es el
+     * almacén, no la interfaz, y cada dependencia de test es tiempo de build y una
+     * posibilidad más de conflicto con la New Architecture.
+     */
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:rules:1.6.1")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+}

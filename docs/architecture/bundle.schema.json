@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://phonelog.local/schemas/bundle.schema.json",
+  "title": "PHONELOG — Bundle de exportación",
+  "description": "El fichero que el usuario exporta a mano desde el teléfono y entrega al banco de trabajo (ADR-0001). Es el ÚNICO camino por el que los datos salen del dispositivo, y siempre es el usuario quien lo abre.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "snapshots"],
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0" },
+    "exportedAt": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "Instante declarado de exportación (informativo)."
+    },
+    "device": {
+      "type": ["string", "null"],
+      "description": "Etiqueta del dispositivo de origen (informativa), p. ej. «Pixel 8 · Android 15»."
+    },
+    "snapshots": {
+      "type": "array",
+      "items": { "$ref": "snapshot.schema.json" },
+      "description": "Capturas completas; lo único imprescindible del bundle."
+    },
+    "changes": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/changeEvent" },
+      "description": "Cambios que CALCULÓ EL TELÉFONO. El banco de trabajo recalcula los suyos y publica en qué se diferencian: es la prueba de contrato del motor."
+    }
+  },
+  "$defs": {
+    "confidence": { "type": "string", "enum": ["alta", "media", "baja"] },
+    "changeEvent": {
+      "type": "object",
+      "required": ["id", "kind", "at", "bucket", "title", "magnitude", "confidence", "source"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^ev_",
+          "description": "ev_<snapshotOrigen>_<tipo en minúsculas>[_<paquete con . → ->]. Reproducible: el mismo par de capturas produce el mismo id."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "DEVICE_STORAGE_CHANGED",
+            "APP_INSTALLED",
+            "APP_REMOVED",
+            "APP_UPDATED",
+            "APP_STORAGE_CHANGED",
+            "APP_USAGE_CHANGED",
+            "USAGE_PERMISSION_CHANGED"
+          ]
+        },
+        "tag": { "type": "string", "description": "Etiqueta técnica visible (fiel al prototipo)." },
+        "glyph": { "type": "string" },
+        "at": { "type": "string", "format": "date-time" },
+        "bucket": { "type": "string", "enum": ["HOY", "AYER", "ESTA SEMANA", "ANTES"] },
+        "title": { "type": "string", "minLength": 1 },
+        "delta": { "type": "string", "description": "Variación YA formateada en es-ES (+428 MB, nueva, −4,6 GB)." },
+        "magnitude": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "sub": { "type": ["string", "null"] },
+        "note": { "type": ["string", "null"] },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "source": { "type": "string", "minLength": 1 },
+        "meta": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["k", "v"],
+            "properties": {
+              "k": { "type": "string" },
+              "v": { "type": "string" }
+            }
+          }
+        },
+        "packageName": { "type": ["string", "null"] },
+        "window": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["from", "to"],
+              "properties": {
+                "from": { "type": "string", "format": "date-time" },
+                "to": { "type": "string", "format": "date-time" }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

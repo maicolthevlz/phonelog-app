@@ -1,0 +1,73 @@
+/*
+  Galería de desarrollo: todas las pantallas en marcos de 390×844 para poder
+  compararlas con la referencia de un vistazo. No forma parte del APK.
+*/
+
+@font-face {
+  font-family: 'archivo-400';
+  src: url('../assets/fonts/Archivo-400.ttf') format('truetype');
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'archivo-500';
+  src: url('../assets/fonts/Archivo-500.ttf') format('truetype');
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'archivo-600';
+  src: url('../assets/fonts/Archivo-600.ttf') format('truetype');
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'ibmplexmono-regular';
+  src: url('../assets/fonts/IBMPlexMono-Regular.ttf') format('truetype');
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'ibmplexmono-medium';
+  src: url('../assets/fonts/IBMPlexMono-Medium.ttf') format('truetype');
+  font-display: block;
+}
+
+body {
+  margin: 0;
+  padding: 28px;
+  background: #2a2724;
+  font-family: 'archivo-400', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  align-items: flex-start;
+}
+
+.frame {
+  width: 390px;
+  height: 844px;
+  overflow: hidden;
+  border-radius: 30px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+}
+
+.frame-label {
+  color: #d8d2c9;
+  font: 500 12px/1 'ibmplexmono-medium', monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin: 0 0 10px 2px;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+}

@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://phonelog.local/schemas/snapshot.schema.json",
+  "title": "PHONELOG — Snapshot",
+  "description": "Contrato de datos de una captura. Espejo exacto de apps/phonelog-app/src/platform/types.ts y de packages/phonelog-core (Java). Regla fundamental: null significa NO OBSERVABLE (la UI lo dice como «no disponible»), nunca cero.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "capturedAt", "device", "capabilities", "apps", "observations"],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0",
+      "description": "Versión del contrato. Cambia solo con migración declarada."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^snp_",
+      "description": "Identificador estable y reproducible: snp_<capturedAt con : → ->. Ordena cronológicamente."
+    },
+    "capturedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Instante ISO-8601 UTC de la captura (segundos)."
+    },
+    "device": { "$ref": "#/$defs/deviceState" },
+    "capabilities": { "$ref": "#/$defs/capabilities" },
+    "apps": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/appEntry" },
+      "description": "Paquetes VISIBLES para la app en el momento de la captura (R5: puede estar filtrado)."
+    },
+    "observations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/observation" },
+      "description": "Procedencia explícita de cada familia de datos, calculada en la captura real."
+    }
+  },
+  "$defs": {
+    "confidence": {
+      "type": "string",
+      "enum": ["alta", "media", "baja"],
+      "description": "alta = dato del sistema o medición directa · media = agregado por intervalos · baja = observación con interpretación posible."
+    },
+    "nullableString": { "type": ["string", "null"] },
+    "nullableInteger": { "type": ["integer", "null"] },
+    "nullableIsoInstant": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "deviceState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manufacturer",
+        "model",
+        "androidRelease",
+        "sdkInt",
+        "securityPatch",
+        "storage",
+        "memory",
+        "battery"
+      ],
+      "properties": {
+        "manufacturer": { "$ref": "#/$defs/nullableString" },
+        "model": { "$ref": "#/$defs/nullableString" },
+        "androidRelease": { "$ref": "#/$defs/nullableString" },
+        "sdkInt": { "$ref": "#/$defs/nullableInteger" },
+        "securityPatch": { "$ref": "#/$defs/nullableString" },
+        "storage": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["totalBytes", "freeBytes"],
+              "properties": {
+                "totalBytes": { "type": "integer", "minimum": 0 },
+                "freeBytes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "StatFs.availableBytes: lo que apps pueden usar, no el reservado al sistema."
+                }
+              }
+            }
+          ]
+        },
+        "memory": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["totalBytes", "availBytes", "lowMemory"],
+              "properties": {
+                "totalBytes": { "type": "integer", "minimum": 0 },
+                "availBytes": { "type": "integer", "minimum": 0 },
+                "lowMemory": { "type": "boolean" }
+              }
+            }
+          ]
+        },
+        "battery": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["levelPercent", "charging", "cycleCount"],
+              "properties": {
+                "levelPercent": { "type": "integer", "minimum": 0, "maximum": 100 },
+                "charging": { "type": "boolean" },
+                "cycleCount": {
+                  "$ref": "#/$defs/nullableInteger",
+                  "description": "Solo API 34+; null en dispositivos que no lo exponen."
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["usageAccess", "appStorageStats", "packageVisibility"],
+      "properties": {
+        "usageAccess": {
+          "type": "boolean",
+          "description": "AppOpsManager.OPSTR_GET_USAGE_STATS concedido por el usuario en Ajustes."
+        },
+        "appStorageStats": {
+          "type": "boolean",
+          "description": "StorageStatsManager por paquete disponible (mismo permiso que usageAccess)."
+        },
+        "packageVisibility": {
+          "type": "string",
+          "enum": ["filtered", "all"],
+          "description": "filtered = Android 11+ sin QUERY_ALL_PACKAGES; all = manifiesto lo declara o API < 30."
+        }
+      }
+    },
+    "appEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "packageName",
+        "label",
+        "versionName",
+        "versionCode",
+        "firstInstallTime",
+        "lastUpdateTime",
+        "storageBytes",
+        "dataBytes",
+        "cacheBytes",
+        "foregroundMillis",
+        "lastTimeUsed"
+      ],
+      "properties": {
+        "packageName": { "type": "string", "minLength": 1 },
+        "label": { "type": "string" },
+        "versionName": { "$ref": "#/$defs/nullableString" },
+        "versionCode": { "$ref": "#/$defs/nullableInteger" },
+        "firstInstallTime": {
+          "$ref": "#/$defs/nullableIsoInstant",
+          "description": "PackageInfo.firstInstallTime, dato del sistema."
+        },
+        "lastUpdateTime": { "$ref": "#/$defs/nullableIsoInstant" },
+        "storageBytes": {
+          "$ref": "#/$defs/nullableInteger",
+          "description": "StorageStats.appBytes. null sin Acceso de uso."
+        },
+        "dataBytes": { "$ref": "#/$defs/nullableInteger" },
+        "cacheBytes": { "$ref": "#/$defs/nullableInteger" },
+        "foregroundMillis": {
+          "$ref": "#/$defs/nullableInteger",
+          "description": "Tiempo en primer plano en la ventana de la captura (desde la anterior)."
+        },
+        "lastTimeUsed": { "$ref": "#/$defs/nullableIsoInstant" }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "source", "confidence"],
+      "properties": {
+        "field": { "type": "string", "minLength": 1 },
+        "source": { "type": "string", "minLength": 1 },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "note": { "type": "string" }
+      }
+    }
+  }
+}

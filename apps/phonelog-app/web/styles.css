@@ -1,0 +1,65 @@
+/* Vista previa dev: tipografías reales del APK y marco de teléfono. */
+
+@font-face {
+  font-family: 'archivo-400';
+  src: url('../assets/fonts/Archivo-400.ttf') format('truetype');
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'archivo-500';
+  src: url('../assets/fonts/Archivo-500.ttf') format('truetype');
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'archivo-600';
+  src: url('../assets/fonts/Archivo-600.ttf') format('truetype');
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'ibmplexmono-regular';
+  src: url('../assets/fonts/IBMPlexMono-Regular.ttf') format('truetype');
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'ibmplexmono-medium';
+  src: url('../assets/fonts/IBMPlexMono-Medium.ttf') format('truetype');
+  font-display: block;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #2a2724;
+  display: flex;
+  justify-content: center;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  width: 100%;
+  max-width: 430px;
+  height: 100%;
+  background: #f8f5f0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* La identidad latón (`?ui=laton`) tiene su propio lienzo casi negro. */
+body[data-ui='laton'] {
+  background: #0b0a09;
+}
+
+body[data-ui='laton'] #root {
+  background: #131211;
+}
