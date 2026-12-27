@@ -1,5 +1,9 @@
 # PhoneLog
 
+**Estado:** beta para Android. Aplicación local-first con cliente React Native y núcleo Java.
+
+[Portafolio y capturas de mis aplicaciones](https://maicolthevlz.github.io/)
+
 App Android **local-first** para ver lo que hace tu teléfono, con tu permiso y sin enviar nada a ningún sitio: uso de apps, almacenamiento, versiones y espacio libre, con un historial que vive en el propio dispositivo.
 
 <img src="docs/screenshots/inicio.png" alt="Pantalla de inicio" width="720">
